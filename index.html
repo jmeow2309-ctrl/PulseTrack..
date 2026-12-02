@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PulseTrack — Fitness &amp; Study</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{
+  --bg:#0b1120;--surface:#111827;--card:#1e293b;--card2:#263348;
+  --border:#334155;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;
+  --accent:#10b981;--accent2:#38bdf8;--indigo:#818cf8;--amber:#f59e0b;
+  --rose:#f43f5e;--purple:#a855f7;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45;
+  padding-bottom:70px;
+}
+button,input,select,textarea{font-family:inherit;color:inherit;}
+button{cursor:pointer;border:none;background:none;}
+input,select,textarea{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:9px 11px;font-size:14px;color:var(--text);outline:none;transition:border-color .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent2);}
+.container{max-width:980px;margin:0 auto;padding:12px 14px;}
+
+/* Header */
+.topbar{
+  position:sticky;top:0;z-index:50;background:rgba(11,17,32,.94);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--border);
+}
+.topbar-inner{
+  max-width:980px;margin:0 auto;padding:10px 14px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.2px;}
+.brand-dot{
+  width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#10b981,#38bdf8);
+  display:grid;place-items:center;color:#0b1120;font-weight:900;font-size:14px;
+}
+.mode-tabs{
+  display:flex;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:3px;gap:3px;
+}
+.mode-tab{
+  padding:7px 14px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);
+  transition:.15s;
+}
+.mode-tab.active[data-mode="fitness"]{background:var(--accent);color:#052e16;}
+.mode-tab.active[data-mode="study"]{background:var(--indigo);color:#1e1b4b;}
+.mode-tab.active[data-mode="weekly"]{background:var(--accent2);color:#082f49;}
+
+.header-right{display:flex;align-items:center;gap:6px;}
+.icon-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:7px 10px;font-size:13px;font-weight:600;color:var(--text);
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.icon-btn:hover{border-color:var(--accent2);background:var(--card2);}
+
+/* Date strip */
+.datebar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:8px 12px;margin:12px 0 14px;flex-wrap:wrap;
+}
+.date-controls{display:flex;align-items:center;gap:6px;}
+.date-label{font-weight:700;font-size:14px;min-width:130px;text-align:center;}
+.streak-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  font-size:12px;font-weight:700;background:rgba(245,158,11,.15);color:#fbbf24;
+  border:1px solid rgba(245,158,11,.35);
+}
+
+/* Cards & Grids */
+.grid{display:grid;gap:12px;}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media(max-width:740px){
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid-3{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid-2{grid-template-columns:1fr;}
+}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:10px;flex-wrap:wrap;
+}
+.card-title{font-size:14px;font-weight:800;letter-spacing:.1px;display:flex;align-items:center;gap:7px;}
+.sub{font-size:12px;color:var(--muted);}
+.kpi-val{font-size:22px;font-weight:800;margin:4px 0 2px;letter-spacing:-.3px;}
+.kpi-val small{font-size:13px;font-weight:600;color:var(--muted);}
+
+/* Progress bars */
+.bar-wrap{width:100%;height:8px;background:var(--surface);border-radius:999px;overflow:hidden;margin-top:8px;}
+.bar-fill{height:100%;border-radius:999px;transition:width .25s ease;}
+
+/* Buttons */
+.btn{
+  padding:8px 13px;border-radius:10px;font-size:13px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;
+}
+.btn-primary{background:var(--accent);color:#052e16;}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-indigo{background:var(--indigo);color:#1e1b4b;}
+.btn-sky{background:var(--accent2);color:#082f49;}
+.btn-ghost{background:var(--surface);border:1px solid var(--border);color:var(--text);}
+.btn-ghost:hover{border-color:var(--accent2);}
+.btn-danger{background:rgba(244,63,94,.16);color:#fda4af;border:1px solid rgba(244,63,94,.35);}
+.btn-sm{padding:5px 9px;font-size:12px;border-radius:8px;}
+.btn-xs{padding:3px 7px;font-size:11px;border-radius:7px;}
+
+/* Forms & rows */
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.form-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+
+/* List items */
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.item{
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.item-main{flex:1;min-width:0;}
+.item-title{font-weight:700;font-size:14px;word-break:break-word;}
+.item-meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;}
+.tag{
+  display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;
+  background:var(--card2);color:var(--text);
+}
+.tag-nv{background:rgba(244,63,94,.16);color:#fda4af;}
+.tag-veg{background:rgba(16,185,129,.16);color:#6ee7b7;}
+.tag-slot{background:rgba(56,189,248,.16);color:#7dd3fc;}
+.tag-good{background:rgba(16,185,129,.18);color:#6ee7b7;}
+.tag-warn{background:rgba(245,158,11,.18);color:#fcd34d;}
+
+/* Rating pills */
+.rate-group{display:flex;gap:6px;margin-top:6px;}
+.rate-btn{
+  flex:1;padding:7px 0;border-radius:9px;background:var(--surface);border:1px solid var(--border);
+  font-weight:700;font-size:13px;color:var(--muted);
+}
+.rate-btn.active{background:var(--accent2);color:#082f49;border-color:var(--accent2);}
+
+/* Study checklist */
+.check-box{
+  width:22px;height:22px;border-radius:6px;border:2px solid var(--border);
+  display:grid;place-items:center;flex-shrink:0;font-size:13px;font-weight:900;
+  background:var(--card);color:#052e16;
+}
+.check-box.checked{background:var(--accent);border-color:var(--accent);}
+.done-text{text-decoration:line-through;color:var(--muted);}
+
+/* Timer */
+.timer-display{
+  font-size:44px;font-weight:900;text-align:center;letter-spacing:1px;
+  font-variant-numeric:tabular-nums;margin:8px 0;color:var(--text);
+}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.pill{
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--surface);border:1px solid var(--border);color:var(--muted);
+}
+.pill.active{background:var(--indigo);color:#1e1b4b;border-color:var(--indigo);}
+.pill-sky.active{background:var(--accent2);color:#082f49;border-color:var(--accent2);}
+
+/* Charts */
+.chart-box{width:100%;overflow-x:auto;padding-top:6px;}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;padding:8px 0;}
+.donut{
+  width:142px;height:142px;border-radius:50%;position:relative;flex-shrink:0;
+  display:grid;place-items:center;
+}
+.donut-hole{
+  width:88px;height:88px;border-radius:50%;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:6px;
+}
+.donut-hole strong{font-size:18px;font-weight:800;}
+.donut-hole span{font-size:10px;color:var(--muted);}
+.legend{display:flex;flex-direction:column;gap:7px;min-width:140px;flex:1;}
+.legend-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;}
+.legend-left{display:flex;align-items:center;gap:7px;}
+.swatch{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+/* Modal */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(2,6,23,.78);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-bg.open{display:flex;}
+.modal{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:18px;
+}
+.toast{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  background:#0f172a;border:1px solid var(--accent);color:var(--text);
+  padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;
+  box-shadow:0 10px 25px rgba(0,0,0,.45);z-index:200;display:none;
+}
+.toast.show{display:block;}
+.section-gap{margin-top:12px;}
+.empty{font-size:13px;color:var(--dim);text-align:center;padding:16px 8px;border:1px dashed var(--border);border-radius:10px;margin-top:8px;}
+textarea{width:100%;min-height:78px;resize:vertical;}
+.countdown-banner{
+  background:linear-gradient(135deg,rgba(129,140,248,.18),rgba(56,189,248,.12));
+  border:1px solid rgba(129,140,248,.4);border-radius:var(--radius);
+  padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.countdown-days{font-size:24px;font-weight:900;color:#c7d2fe;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-dot">P</div>
+      <span>PulseTrack</span>
+    </div>
+    <div class="mode-tabs" id="modeTabs">
+      <button class="mode-tab active" data-mode="fitness">Fitness</button>
+      <button class="mode-tab" data-mode="study">Study</button>
+      <button class="mode-tab" data-mode="weekly">Weekly</button>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="openSettingsBtn" title="Settings &amp; Backup">⚙ Settings</button>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="app"></main>
+
+<!-- Settings Modal -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <div class="card-head">
+      <div class="card-title">⚙ Settings &amp; Data Backup</div>
+      <button class="btn btn-ghost btn-sm" id="closeSettingsBtn">✕ Close</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Daily Calories (kcal)</label><input type="number" id="setCal"></div>
+      <div class="field"><label>Daily Protein (g)</label><input type="number" id="setPro"></div>
+      <div class="field"><label>Daily Steps Goal</label><input type="number" id="setSteps"></div>
+      <div class="field"><label>Daily Sleep Goal (hrs)</label><input type="number" step="0.5" id="setSleep"></div>
+      <div class="field"><label>Daily Study Goal (hrs)</label><input type="number" step="0.5" id="setStudyHrs"></div>
+      <div class="field"><label>Daily MCQs Goal</label><input type="number" id="setMcqs"></div>
+      <div class="field"><label>Exam / Target Name</label><input type="text" id="setExamName"></div>
+      <div class="field"><label>Target Date</label><input type="date" id="setExamDate"></div>
+    </div>
+    <div class="row section-gap">
+      <button class="btn btn-primary" id="saveSettingsBtn">Save Goals</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+    <div class="card-title" style="margin-bottom:8px;">Backup &amp; Restore</div>
+    <div class="row">
+      <button class="btn btn-sky btn-sm" id="exportJsonBtn">⬇ Export JSON Backup</button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+        ⬆ Import JSON
+        <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+      </label>
+      <button class="btn btn-danger btn-sm" id="resetDataBtn">Reset All Data</button>
+    </div>
+    <p class="sub" style="margin-top:10px;">All logs stay 100% private in your device browser storage. Export a JSON backup once a week to keep your streaks safe.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  const STORAGE_KEY = 'pulsetrack_v3_state';
+  let memoryFallback = null;
+
+  function safeGet(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){
+      return memoryFallback;
+    }
+  }
+  function safeSet(obj){
+    memoryFallback = obj;
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    }catch(e){}
+  }
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function toISO(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function fromISO(s){
+    const p = s.split('-').map(Number);
+    return new Date(p[0], p[1]-1, p[2]);
+  }
+  function addDays(iso, delta){
+    const d = fromISO(iso);
+    d.setDate(d.getDate() + delta);
+    return toISO(d);
+  }
+  function fmtDate(iso){
+    const d = fromISO(iso);
+    const today = toISO(new Date());
+    const label = d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'});
+    return iso === today ? 'Today · ' + label : label;
+  }
+  function esc(str){
+    return String(str == null ? '' : str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function uid(){ return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7); }
+
+  const DEFAULT_STATE = {
+    settings: {
+      calories: 2100,
+      protein: 150,
+      steps: 8000,
+      sleep: 7.5,
+      studyHours: 8,
+      mcqs: 100,
+      examName: 'Target Exam',
+      examDate: ''
+    },
+    savedMeals: [],
+    defaultSchedule: [
+      { id:'def1', time:'07:00', title:'Morning Revision Block', mins:120 },
+      { id:'def2', time:'10:00', title:'Core Subject Study', mins:150 },
+      { id:'def3', time:'15:00', title:'MCQ Practice & Review', mins:90 }
+    ],
+    days: {}
+  };
+
+  function loadState(){
+    const saved = safeGet();
+    if(!saved) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    return {
+      settings: Object.assign({}, DEFAULT_STATE.settings, saved.settings || {}),
+      savedMeals: Array.isArray(saved.savedMeals) ? saved.savedMeals : [],
+      defaultSchedule: Array.isArray(saved.defaultSchedule) ? saved.defaultSchedule : DEFAULT_STATE.defaultSchedule,
+      days: saved.days && typeof saved.days === 'object' ? saved.days : {}
+    };
+  }
+
+  let state = loadState();
+  function save(){ safeSet(state); }
+
+  function ensureDay(iso){
+    if(!state.days[iso]){
+      state.days[iso] = {
+        meals: [],
+        oilTsp: 0,
+        steps: 0,
+        sleep: 0,
+        waterGlasses: 0,
+        energy: 0,
+        weight: '',
+        waist: '',
+        workoutDone: false,
+        workoutName: '',
+        exercises: [],
+        fitnessNotes: '',
+        studyMins: 0,
+        studyLogs: [],
+        schedule: state.defaultSchedule.map(it => ({
+          id: uid(), time: it.time, title: it.title, mins: it.mins, done: false
+        })),
+        mcqs: [],
+        focus: 0,
+        studyNotes: ''
+      };
+    }
+    return state.days[iso];
+  }
+
+  // UI volatile state
+  const ui = {
+    mode: 'fitness',
+    date: toISO(new Date()),
+    weekOffset: 0,
+    weeklyFilter: 'all',
+    fitChartMetric: 'calories',
+    mealPieMode: 'slot',
+    studyChartMetric: 'hours',
+    studyPieMode: 'schedule',
+    editingMealId: null,
+    editingSavedId: null,
+    editingSchedId: null,
+    editingGoal: null, // 'studyHours' | 'mcqs' | 'exam'
+    // Rest timer
+    restTotal: 90,
+    restLeft: 90,
+    restRunning: false,
+    restTimerId: null,
+    // Pomodoro timer
+    pomoPreset: '50/10',
+    pomoWork: 50,
+    pomoBreak: 10,
+    pomoPhase: 'work',
+    pomoLeft: 50 * 60,
+    pomoRunning: false,
+    pomoTimerId: null
+  };
+
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function beep(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.08;
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 320);
+    }catch(e){}
+  }
+
+  // Metric calculators
+  function dayFitTotals(d){
+    const mealCal = d.meals.reduce((s,m) => s + (Number(m.calories)||0), 0);
+    const mealPro = d.meals.reduce((s,m) => s + (Number(m.protein)||0), 0);
+    const oilCal = (Number(d.oilTsp)||0) * 45;
+    return {
+      calories: Math.round(mealCal + oilCal),
+      protein: Math.round(mealPro),
+      oilCal: oilCal
+    };
+  }
+  function dayStudyTotals(d){
+    const totalMcq = d.mcqs.reduce((s,m) => s + (Number(m.total)||0), 0);
+    const correctMcq = d.mcqs.reduce((s,m) => s + (Number(m.correct)||0), 0);
+    const acc = totalMcq > 0 ? Math.round((correctMcq / totalMcq) * 100) : 0;
+    const hours = +( (Number(d.studyMins)||0) / 60 ).toFixed(2);
+    const schedTotal = d.schedule.length;
+    const schedDone = d.schedule.filter(x => x.done).length;
+    return { totalMcq, correctMcq, acc, hours, schedTotal, schedDone };
+  }
+
+  function calcStreak(type){
+    let streak = 0;
+    let cursor = toISO(new Date());
+    for(let i=0; i<365; i++){
+      const d = state.days[cursor];
+      let active = false;
+      if(d){
+        if(type === 'fitness'){
+          const ft = dayFitTotals(d);
+          active = ft.calories > 0 || d.workoutDone || d.steps >= 3000;
+        }else{
+          const st = dayStudyTotals(d);
+          active = d.studyMins >= 15 || st.totalMcq > 0 || st.schedDone > 0;
+        }
+      }
+      if(active){
+        streak++;
+        cursor = addDays(cursor, -1);
+      }else{
+        if(i === 0){ cursor = addDays(cursor, -1); continue; }
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function findLastExercise(name, beforeIso){
+    const target = name.trim().toLowerCase();
+    if(!target) return null;
+    const keys = Object.keys(state.days).filter(k => k < beforeIso).sort().reverse();
+    for(const k of keys){
+      const d = state.days[k];
+      if(!d || !d.exercises) continue;
+      for(let i=d.exercises.length-1; i>=0; i--){
+        if((d.exercises[i].name||'').trim().toLowerCase() === target){
+          return { date: k, ex: d.exercises[i] };
+        }
+      }
+    }
+    return null;
+  }
+
+  function getWeightSeries(endIso, count){
+    const pts = [];
+    for(let i=count-1; i>=0; i--){
+      const iso = addDays(endIso, -i);
+      const d = state.days[iso];
+      const w = d && d.weight !== '' && !isNaN(Number(d.weight)) ? Number(d.weight) : null;
+      pts.push({ iso, label: iso.slice(5), weight: w });
+    }
+    return pts;
+  }
+
+  function renderSparkline(pts){
+    const valid = pts.filter(p => p.weight !== null);
+    if(valid.length < 2){
+      return '<div class="empty">Log your morning weight on at least 2 days to see your 14-day trend line.</div>';
+    }
+    const W = 520, H = 120, padX = 28, padY = 18;
+    const weights = valid.map(p => p.weight);
+    const minW = Math.min.apply(null, weights) - 0.6;
+    const maxW = Math.max.apply(null, weights) + 0.6;
+    const span = Math.max(maxW - minW, 1);
+
+    const coords = pts.map((p, idx) => {
+      if(p.weight === null) return null;
+      const x = padX + (idx / (pts.length - 1)) * (W - padX * 2);
+      const y = padY + (1 - (p.weight - minW) / span) * (H - padY * 2);
+      return { x, y, weight: p.weight, label: p.label };
+    }).filter(Boolean);
+
+    const poly = coords.map(c => c.x.toFixed(1)+','+c.y.toFixed(1)).join(' ');
+    const dots = coords.map(c =>
+      `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#38bdf8"><title>${c.label}: ${c.weight} kg</title></circle>`
+    ).join('');
+    const last = coords[coords.length-1];
+    const recent7 = valid.slice(-7);
+    const avg7 = (recent7.reduce((s,p)=>s+p.weight,0) / recent7.length).toFixed(1);
+
+    return `
+      <div class="row" style="justify-content:space-between;margin-top:6px;">
+        <span class="sub">7-Log Avg: <strong style="color:var(--text)">${avg7} kg</strong></span>
+        <span class="sub">Latest: <strong style="color:var(--accent2)">${last.weight} kg</strong></span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:120px;display:block;margin-top:4px;">
+        <line x1="${padX}" y1="${padY}" x2="${W-padX}" y2="${padY}" stroke="#334155" stroke-dasharray="3 3"/>
+        <line x1="${padX}" y1="${H-padY}" x2="${W-padX}" y2="${H-padY}" stroke="#334155" stroke-dasharray="3 3"/>
+        <text x="4" y="${padY+4}" fill="#94a3b8" font-size="10">${maxW.toFixed(1)}</text>
+        <text x="4" y="${H-padY+4}" fill="#94a3b8" font-size="10">${minW.toFixed(1)}</text>
+        <polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" points="${poly}"/>
+        ${dots}
+      </svg>
+    `;
+  }
+
+  function renderBarChart(items, goalVal, color, unit){
+    const W = 560, H = 185, padL = 36, padR = 14, padT = 22, padB = 28;
+    const vals = items.map(i => i.val);
+    const maxV = Math.max(goalVal || 0, ...vals, 1) * 1.15;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const slotW = plotW / items.length;
+    const barW = Math.min(36, slotW * 0.56);
+
+    let goalLine = '';
+    if(goalVal && goalVal > 0){
+      const gy = padT + (1 - goalVal / maxV) * plotH;
+      goalLine = `
+        <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="${W-padR}" y="${(gy-4).toFixed(1)}" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">Goal: ${goalVal}${unit}</text>
+      `;
+    }
+
+    const bars = items.map((it, idx) => {
+      const h = (it.val / maxV) * plotH;
+      const x = padL + idx * slotW + (slotW - barW) / 2;
+      const y = padT + plotH - h;
+      const valText = it.val > 0 ? (Number.isInteger(it.val) ? it.val : it.val.toFixed(1)) : '';
+      return `
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(h,2).toFixed(1)}" rx="5" fill="${it.val>0 ? color : '#334155'}">
+          <title>${it.full}: ${it.val}${unit}</title>
+        </rect>
+        <text x="${(x+barW/2).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">${valText}</text>
+        <text x="${(x+barW/2).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="#94a3b8" font-size="11">${it.label}</text>
+      `;
+    }).join('');
+
+    return `
+      <div class="chart-box">
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:300px;height:185px;display:block;">
+          <line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="#334155"/>
+          <text x="${padL-6}" y="${padT+4}" text-anchor="end" fill="#64748b" font-size="10">${Math.round(maxV)}</text>
+          <text x="${padL-6}" y="${padT+plotH+3}" text-anchor="end" fill="#64748b" font-size="10">0</text>
+          ${goalLine}
+          ${bars}
+        </svg>
+      </div>
+    `;
+  }
+
+  function renderDonut(slices, centerBig, centerSmall){
+    const total = slices.reduce((s,x)=>s+x.val, 0);
+    if(total <= 0){
+      return '<div class="empty">No data logged for this week yet.</div>';
+    }
+    let acc = 0;
+    const stops = slices.filter(s=>s.val>0).map(s => {
+      const start = (acc / total) * 100;
+      acc += s.val;
+      const end = (acc / total) * 100;
+      return `${s.color} ${start.toFixed(1)}% ${end.toFixed(1)}%`;
+    }).join(', ');
+
+    const legend = slices.map(s => {
+      const pct = total > 0 ? Math.round((s.val / total) * 100) : 0;
+      return `
+        <div class="legend-row">
+          <div class="legend-left"><span class="swatch" style="background:${s.color}"></span><span>${esc(s.label)}</span></div>
+          <strong>${s.display || s.val} <span style="color:var(--muted);font-weight:500;">(${pct}%)</span></strong>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="donut-wrap">
+        <div class="donut" style="background:conic-gradient(${stops});">
+          <div class="donut-hole">
+            <strong>${esc(centerBig)}</strong>
+            <span>${esc(centerSmall)}</span>
+          </div>
+        </div>
+        <div class="legend">${legend}</div>
+      </div>
+    `;
+  }
+
+  // ==================== RENDER FITNESS ====================
+  function renderFitness(){
+    const d = ensureDay(ui.date);
+    const ft = dayFitTotals(d);
+    const set = state.settings;
+    const calPct = Math.min(100, Math.round((ft.calories / Math.max(set.calories,1)) * 100));
+    const proPct = Math.min(100, Math.round((ft.protein / Math.max(set.protein,1)) * 100));
+    const stepPct = Math.min(100, Math.round(((d.steps||0) / Math.max(set.steps,1)) * 100));
+    const sleepPct = Math.min(100, Math.round(((d.sleep||0) / Math.max(set.sleep,1)) * 100));
+    const calColor = ft.calories > set.calories + 120 ? 'var(--rose)' : (ft.calories >= set.calories - 200 ? 'var(--accent)' : 'var(--accent2)');
+    const streak = calcStreak('fitness');
+    const remCal = set.calories - ft.calories;
+    const remPro = Math.max(0, set.protein - ft.protein);
+
+    const savedHtml = state.savedMeals.length === 0
+      ? '<div class="empty">No saved meals yet. Add a meal below and tick "Save to My Meals" to build your own 1-tap menu.</div>'
+      : '<div class="list">' + state.savedMeals.map(m => {
+          if(ui.editingSavedId === m.id){
+            return `
+              <div class="item" style="flex-direction:column;align-items:stretch;">
+                <div class="form-grid">
+                  <input type="text" id="es_name" value="${esc(m.name)}" placeholder="Meal name">
+                  <input type="number" id="es_cal" value="${m.calories}" placeholder="kcal">
+                  <input type="number" id="es_pro" value="${m.protein}" placeholder="Protein g">
+                  <select id="es_slot">
+                    ${['Breakfast','Lunch','Snack','Dinner'].map(sl=>`<option ${m.slot===sl?'selected':''}>${sl}</option>`).join('')}
+                  </select>
+                  <select id="es_diet">
+                    <option value="Non-Veg" ${m.diet==='Non-Veg'?'selected':''}>Non-Veg</option>
+                    <option value="Veg" ${m.diet==='Veg'?'selected':''}>Veg</option>
+                  </select>
+                </div>
+                <div class="row" style="margin-top:8px;">
+                  <button class="btn btn-primary btn-sm" data-act="save-saved-meal" data-id="${m.id}">Save</button>
+                  <button class="btn btn-ghost btn-sm" data-act="cancel-edit">Cancel</button>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="item">
+              <div class="item-main">
+                <div class="item-title">${esc(m.name)}</div>
+                <div class="item-meta">
+                  <span>${m.calories} kcal</span>
+                  <span>${m.protein} g protein</span>
+                  <span class="tag tag-slot">${esc(m.slot)}</span>
+                  <span class="tag ${m.diet==='Veg'?'tag-veg':'tag-nv'}">${esc(m.diet)}</span>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn btn-primary btn-sm" data-act="quick-log-saved" data-id="${m.id}">+ Log</button>
+                <button class="btn btn-ghost btn-xs" data-act="edit-saved" data-id="${m.id}">✎</button>
+                <button class="btn btn-danger btn-xs" data-act="del-saved" data-id="${m.id}">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('') + '</div>';
+
+    const loggedMealsHtml = d.meals.length === 0
+      ? '<div class="empty">No meals logged for this day yet.</div>'
+      : '<div class="list">' + d.meals.map(m => {
+          if(ui.editingMealId === m.id){
+            return `
+              <div class="item" style="flex-direction:column;align-items:stretch;">
+                <div class="form-grid">
+                  <input type="text" id="em_name" value="${esc(m.name)}" placeholder="Meal name">
+                  <input type="number" id="em_cal" value="${m.calories}" placeholder="kcal">
+                  <input type="number" id="em_pro" value="${m.protein}" placeholder="Protein g">
+                  <select id="em_slot">
+                    ${['Breakfast','Lunch','Snack','Dinner'].map(sl=>`<option ${m.slot===sl?'selected':''}>${sl}</option>`).join('')}
+                  </select>
+                  <select id="em_diet">
+                    <option value="Non-Veg" ${m.diet==='Non-Veg'?'selected':''}>Non-Veg</option>
+                    <option value="Veg" ${m.diet==='Veg'?'selected':''}>Veg</option>
+                  </select>
+                </div>
+                <div class="row" style="margin-top:8px;">
+                  <button class="btn btn-primary btn-sm" data-act="save-meal" data-id="${m.id}">Save</button>
+                  <button class="btn btn-ghost btn-sm" data-act="cancel-edit">Cancel</button>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="item">
+              <div class="item-main">
+                <div class="item-title">${esc(m.name)}</div>
+                <div class="item-meta">
+                  <strong>${m.calories} kcal</strong>
+                  <strong style="color:#6ee7b7">${m.protein} g P</strong>
+                  <span class="tag tag-slot">${esc(m.slot)}</span>
+                  <span class="tag ${m.diet==='Veg'?'tag-veg':'tag-nv'}">${esc(m.diet)}</span>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn btn-ghost btn-xs" data-act="edit-meal" data-id="${m.id}">✎</button>
+                <button class="btn btn-danger btn-xs" data-act="del-meal" data-id="${m.id}">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('') + '</div>';
+
+    const exHtml = d.exercises.length === 0
+      ? '<div class="empty">Log your gym exercises below to track progressive overload.</div>'
+      : '<div class="list">' + d.exercises.map(ex => {
+          const prev = findLastExercise(ex.name, ui.date);
+          const prevTxt = prev ? `<span class="tag tag-good">Last (${prev.date.slice(5)}): ${prev.ex.weight}kg × ${prev.ex.reps} (${prev.ex.sets}s)</span>` : '';
+          return `
+            <div class="item">
+              <div class="item-main">
+                <div class="item-title">${esc(ex.name)}</div>
+                <div class="item-meta">
+                  <strong>${ex.sets} sets × ${ex.reps} reps @ ${ex.weight} kg</strong>
+                  ${prevTxt}
+                </div>
+              </div>
+              <button class="btn btn-danger btn-xs" data-act="del-ex" data-id="${ex.id}">✕</button>
+            </div>
+          `;
+        }).join('') + '</div>';
+
+    const rMin = pad(Math.floor(ui.restLeft / 60));
+    const rSec = pad(ui.restLeft % 60);
+
+    return `
+      <div class="datebar">
+        <div class="date-controls">
+          <button class="btn btn-ghost btn-sm" data-act="day-prev">◀</button>
+          <span class="date-label">${esc(fmtDate(ui.date))}</span>
+          <button class="btn btn-ghost btn-sm" data-act="day-next">▶</button>
+          <input type="date" id="datePicker" value="${ui.date}" style="padding:5px 8px;font-size:12px;">
+          <button class="btn btn-ghost btn-sm" data-act="day-today">Today</button>
+        </div>
+        <div class="streak-pill">🔥 Fitness Streak: ${streak} day${streak===1?'':'s'}</div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-4">
+        <div class="card">
+          <div class="sub">Calories</div>
+          <div class="kpi-val">${ft.calories} <small>/ ${set.calories}</small></div>
+          <div class="sub">${remCal >= 0 ? remCal + ' kcal left' : Math.abs(remCal) + ' kcal over'}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${calPct}%;background:${calColor}"></div></div>
+        </div>
+        <div class="card">
+          <div class="sub">Protein</div>
+          <div class="kpi-val" style="color:#6ee7b7">${ft.protein}g <small>/ ${set.protein}g</small></div>
+          <div class="sub">${remPro > 0 ? remPro + 'g remaining' : 'Goal hit!'}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${proPct}%;background:var(--accent)"></div></div>
+        </div>
+        <div class="card">
+          <div class="sub">Steps</div>
+          <div class="kpi-val">${d.steps || 0} <small>/ ${set.steps}</small></div>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn btn-ghost btn-xs" data-act="add-steps" data-val="500">+500</button>
+            <button class="btn btn-ghost btn-xs" data-act="add-steps" data-val="1000">+1k</button>
+            <input type="number" id="stepsInput" value="${d.steps || ''}" placeholder="Set" style="width:70px;padding:3px 6px;font-size:12px;">
+          </div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${stepPct}%;background:var(--accent2)"></div></div>
+        </div>
+        <div class="card">
+          <div class="sub">Sleep &amp; Water</div>
+          <div class="kpi-val">${d.sleep || 0}h <small>/ ${set.sleep}h</small></div>
+          <div class="row" style="margin-top:6px;">
+            <input type="number" step="0.5" min="0" max="16" id="sleepInput" value="${d.sleep || ''}" placeholder="Hrs" style="width:62px;padding:3px 6px;font-size:12px;">
+            <button class="btn btn-ghost btn-xs" data-act="add-water" data-val="1">💧 ${d.waterGlasses||0} gl</button>
+          </div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${sleepPct}%;background:var(--indigo)"></div></div>
+        </div>
+      </div>
+
+      <!-- Meals & Oil -->
+      <div class="grid grid-2 section-gap">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🍽 Log a Meal (Custom)</div>
+            <button class="btn btn-ghost btn-xs" data-act="copy-yesterday-meals">📋 Copy Yesterday</button>
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;"><label>Meal Name</label><input type="text" id="mName" placeholder="e.g. Chicken &amp; Rice, Egg Bhurji"></div>
+            <div class="field"><label>Calories</label><input type="number" id="mCal" placeholder="kcal"></div>
+            <div class="field"><label>Protein (g)</label><input type="number" id="mPro" placeholder="grams"></div>
+            <div class="field"><label>Meal Slot</label>
+              <select id="mSlot"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option></select>
+            </div>
+            <div class="field"><label>Type</label>
+              <select id="mDiet"><option>Non-Veg</option><option>Veg</option></select>
+            </div>
+          </div>
+          <div class="row section-gap" style="justify-content:space-between;">
+            <label class="row" style="font-size:12px;color:var(--muted);cursor:pointer;">
+              <input type="checkbox" id="mSaveLib" style="width:16px;height:16px;"> Save to My Meals
+            </label>
+            <button class="btn btn-primary btn-sm" data-act="add-meal">+ Add Meal</button>
+          </div>
+
+          <div class="item section-gap" style="background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);">
+            <div>
+              <div class="item-title" style="font-size:13px;">🥄 Cooking Oil / Ghee Tracker</div>
+              <div class="sub">${d.oilTsp || 0} tsp logged (+${ft.oilCal} kcal)</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-ghost btn-sm" data-act="oil-delta" data-val="-1">-1 tsp</button>
+              <button class="btn btn-primary btn-sm" data-act="oil-delta" data-val="1">+1 tsp</button>
+            </div>
+          </div>
+
+          <div class="card-title section-gap" style="font-size:13px;">Today's Meals (${d.meals.length})</div>
+          ${loggedMealsHtml}
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">⭐ My Saved Meals (${state.savedMeals.length})</div>
+            <span class="sub">Your personal 1-tap menu</span>
+          </div>
+          ${savedHtml}
+        </div>
+      </div>
+
+      <!-- Workout + Rest Timer -->
+      <div class="grid grid-2 section-gap">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🏋️ Gym &amp; Progressive Overload</div>
+            <button class="btn ${d.workoutDone?'btn-primary':'btn-ghost'} btn-sm" data-act="toggle-workout">
+              ${d.workoutDone ? '✓ Workout Done' : 'Mark Workout Done'}
+            </button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <input type="text" id="workoutNameInput" value="${esc(d.workoutName||'')}" placeholder="Session label (e.g. Upper Body A, Push Day)" style="flex:1;">
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;"><label>Exercise</label><input type="text" id="exName" placeholder="e.g. Bench Press, Lat Pulldown"></div>
+            <div class="field"><label>Weight (kg)</label><input type="number" step="0.5" id="exWeight" placeholder="kg"></div>
+            <div class="field"><label>Sets</label><input type="number" id="exSets" value="3"></div>
+            <div class="field"><label>Reps</label><input type="number" id="exReps" value="10"></div>
+          </div>
+          <div class="row section-gap" style="justify-content:space-between;">
+            <span class="sub" id="lastExHint"></span>
+            <button class="btn btn-sky btn-sm" data-act="add-ex">+ Log Exercise</button>
+          </div>
+          ${exHtml}
+        </div>
+
+        <div class="grid" style="align-content:start;">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">⏱ Rest Timer</div>
+              <div class="row">
+                ${[60,90,120].map(sec=>`<button class="btn btn-ghost btn-xs" data-act="rest-set" data-val="${sec}">${sec}s</button>`).join('')}
+              </div>
+            </div>
+            <div class="timer-display" id="restDisplay">${rMin}:${rSec}</div>
+            <div class="row" style="justify-content:center;">
+              <button class="btn btn-primary btn-sm" data-act="rest-toggle">${ui.restRunning ? 'Pause' : 'Start'}</button>
+              <button class="btn btn-ghost btn-sm" data-act="rest-reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">⚖️ Body Metrics &amp; 14-Day Trend</div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Morning Weight (kg)</label><input type="number" step="0.1" id="weightInput" value="${esc(d.weight)}" placeholder="e.g. 91.0"></div>
+              <div class="field"><label>Waist (cm)</label><input type="number" step="0.1" id="waistInput" value="${esc(d.waist)}" placeholder="Optional"></div>
+            </div>
+            ${renderSparkline(getWeightSeries(ui.date, 14))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Energy & Notes -->
+      <div class="grid grid-2 section-gap">
+        <div class="card">
+          <div class="card-title">⚡ Daily Energy Rating</div>
+          <div class="sub">How did your recovery &amp; energy feel today?</div>
+          <div class="rate-group">
+            ${[1,2,3,4,5].map(n=>`<button class="rate-btn ${d.energy===n?'active':''}" data-act="set-energy" data-val="${n}">${n}</button>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">📝 Fitness &amp; Recovery Notes</div>
+          <textarea id="fitnessNotesInput" placeholder="Hunger, soreness, PRs, meal tweaks...">${esc(d.fitnessNotes||'')}</textarea>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==================== RENDER STUDY ====================
+  function renderStudy(){
+    const d = ensureDay(ui.date);
+    const st = dayStudyTotals(d);
+    const set = state.settings;
+    const hrsPct = Math.min(100, Math.round((st.hours / Math.max(set.studyHours,0.5)) * 100));
+    const mcqPct = Math.min(100, Math.round((st.totalMcq / Math.max(set.mcqs,1)) * 100));
+    const schedPct = st.schedTotal > 0 ? Math.round((st.schedDone / st.schedTotal) * 100) : 0;
+    const streak = calcStreak('study');
+
+    // Exam countdown
+    let daysLeftTxt = 'Set target date';
+    if(set.examDate){
+      const diff = Math.ceil((fromISO(set.examDate) - fromISO(toISO(new Date()))) / 86400000);
+      daysLeftTxt = diff > 0 ? diff + ' days left' : (diff === 0 ? 'Today!' : Math.abs(diff) + 'd ago');
+    }
+
+    const countdownHtml = ui.editingGoal === 'exam'
+      ? `
+        <div class="countdown-banner">
+          <div class="row" style="flex:1;">
+            <input type="text" id="inlineExamName" value="${esc(set.examName)}" placeholder="Exam / Goal Name">
+            <input type="date" id="inlineExamDate" value="${esc(set.examDate)}">
+          </div>
+          <div class="row">
+            <button class="btn btn-indigo btn-sm" data-act="save-inline-exam">Save</button>
+            <button class="btn btn-ghost btn-sm" data-act="cancel-edit">Cancel</button>
+          </div>
+        </div>
+      `
+      : `
+        <div class="countdown-banner">
+          <div>
+            <div class="sub">🎯 Target Countdown</div>
+            <div style="font-weight:800;font-size:16px;">${esc(set.examName || 'Target Exam')} ${set.examDate ? '· ' + set.examDate : ''}</div>
+          </div>
+          <div class="row">
+            <div class="countdown-days">${esc(daysLeftTxt)}</div>
+            <button class="btn btn-ghost btn-xs" data-act="edit-goal" data-val="exam">✎</button>
+          </div>
+        </div>
+      `;
+
+    const pMin = pad(Math.floor(ui.pomoLeft / 60));
+    const pSec = pad(ui.pomoLeft % 60);
+
+    const schedHtml = d.schedule.length === 0
+      ? '<div class="empty">No schedule items yet. Add your study blocks below and hit "Save as Default" to reuse every day.</div>'
+      : '<div class="list">' + d.schedule.map((item, idx) => {
+          if(ui.editingSchedId === item.id){
+            return `
+              <div class="item" style="flex-direction:column;align-items:stretch;">
+                <div class="form-grid">
+                  <input type="text" id="esched_time" value="${esc(item.time)}" placeholder="Time (e.g. 07:00)">
+                  <input type="text" id="esched_title" value="${esc(item.title)}" placeholder="Goal / Topic" style="grid-column:span 2;">
+                  <input type="number" id="esched_mins" value="${item.mins || 60}" placeholder="Mins">
+                </div>
+                <div class="row" style="margin-top:8px;">
+                  <button class="btn btn-indigo btn-sm" data-act="save-sched" data-id="${item.id}">Save</button>
+                  <button class="btn btn-ghost btn-sm" data-act="cancel-edit">Cancel</button>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="item">
+              <button class="check-box ${item.done?'checked':''}" data-act="toggle-sched" data-id="${item.id}">${item.done?'✓':''}</button>
+              <div class="item-main" style="cursor:pointer;" data-act="edit-sched" data-id="${item.id}">
+                <div class="item-title ${item.done?'done-text':''}">${esc(item.title)}</div>
+                <div class="item-meta">
+                  ${item.time ? `<span class="tag tag-slot">${esc(item.time)}</span>` : ''}
+                  <span>${item.mins || 0} min</span>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn btn-ghost btn-xs" data-act="move-sched" data-id="${item.id}" data-dir="-1" ${idx===0?'disabled':''}>↑</button>
+                <button class="btn btn-ghost btn-xs" data-act="move-sched" data-id="${item.id}" data-dir="1" ${idx===d.schedule.length-1?'disabled':''}>↓</button>
+                <button class="btn btn-ghost btn-xs" data-act="edit-sched" data-id="${item.id}">✎</button>
+                <button class="btn btn-danger btn-xs" data-act="del-sched" data-id="${item.id}">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('') + '</div>';
+
+    const mcqHtml = d.mcqs.length === 0
+      ? '<div class="empty">No MCQ sessions logged today.</div>'
+      : '<div class="list">' + d.mcqs.map(m => {
+          const acc = m.total > 0 ? Math.round((m.correct / m.total) * 100) : 0;
+          return `
+            <div class="item">
+              <div class="item-main">
+                <div class="item-title">${esc(m.subject || 'Mixed Practice')}</div>
+                <div class="item-meta">
+                  <strong>${m.correct} / ${m.total} correct</strong>
+                  <span class="tag ${acc>=75?'tag-good':'tag-warn'}">${acc}% accuracy</span>
+                </div>
+              </div>
+              <button class="btn btn-danger btn-xs" data-act="del-mcq" data-id="${m.id}">✕</button>
+            </div>
+          `;
+        }).join('') + '</div>';
+
+    return `
+      <div class="datebar">
+        <div class="date-controls">
+          <button class="btn btn-ghost btn-sm" data-act="day-prev">◀</button>
+          <span class="date-label">${esc(fmtDate(ui.date))}</span>
+          <button class="btn btn-ghost btn-sm" data-act="day-next">▶</button>
+          <input type="date" id="datePicker" value="${ui.date}" style="padding:5px 8px;font-size:12px;">
+          <button class="btn btn-ghost btn-sm" data-act="day-today">Today</button>
+        </div>
+        <div class="streak-pill">📚 Study Streak: ${streak} day${streak===1?'':'s'}</div>
+      </div>
+
+      ${countdownHtml}
+
+      <!-- Study KPIs -->
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <span class="sub">Study Hours</span>
+            <button class="btn btn-ghost btn-xs" data-act="edit-goal" data-val="studyHours" title="Edit goal">✎</button>
+          </div>
+          ${ui.editingGoal === 'studyHours' ? `
+            <div class="row" style="margin-top:6px;">
+              <input type="number" step="0.5" id="inlineGoalVal" value="${set.studyHours}" style="width:80px;">
+              <button class="btn btn-indigo btn-xs" data-act="save-inline-goal" data-val="studyHours">Save</button>
+            </div>
+          ` : `
+            <div class="kpi-val" style="color:var(--indigo)">${st.hours}h <small>/ ${set.studyHours}h</small></div>
+            <div class="sub">${d.studyMins || 0} mins logged today</div>
+          `}
+          <div class="bar-wrap"><div class="bar-fill" style="width:${hrsPct}%;background:var(--indigo)"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <span class="sub">MCQs Done</span>
+            <button class="btn btn-ghost btn-xs" data-act="edit-goal" data-val="mcqs" title="Edit goal">✎</button>
+          </div>
+          ${ui.editingGoal === 'mcqs' ? `
+            <div class="row" style="margin-top:6px;">
+              <input type="number" id="inlineGoalVal" value="${set.mcqs}" style="width:80px;">
+              <button class="btn btn-indigo btn-xs" data-act="save-inline-goal" data-val="mcqs">Save</button>
+            </div>
+          ` : `
+            <div class="kpi-val" style="color:var(--accent2)">${st.totalMcq} <small>/ ${set.mcqs}</small></div>
+            <div class="sub">Correct: ${st.correctMcq} · Accuracy: <strong>${st.acc}%</strong></div>
+          `}
+          <div class="bar-wrap"><div class="bar-fill" style="width:${mcqPct}%;background:var(--accent2)"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="sub">Schedule Completed</div>
+          <div class="kpi-val" style="color:#6ee7b7">${st.schedDone} <small>/ ${st.schedTotal}</small></div>
+          <div class="sub">${schedPct}% of today's plan done</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${schedPct}%;background:var(--accent)"></div></div>
+        </div>
+      </div>
+
+      <!-- Editable Study Schedule + Pomodoro -->
+      <div class="grid grid-2 section-gap">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">✅ Editable Study Schedule</div>
+            <div class="row">
+              <button class="btn btn-ghost btn-xs" data-act="save-default-sched">Save as Default</button>
+              <button class="btn btn-danger btn-xs" data-act="clear-sched">Clear</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <input type="text" id="scTime" placeholder="Time (07:00)">
+            <input type="text" id="scTitle" placeholder="Study goal / topic" style="grid-column:span 2;">
+            <input type="number" id="scMins" value="60" placeholder="Mins">
+          </div>
+          <div class="row section-gap" style="justify-content:flex-end;">
+            <button class="btn btn-indigo btn-sm" data-act="add-sched">+ Add Goal</button>
+          </div>
+          ${schedHtml}
+        </div>
+
+        <div class="grid" style="align-content:start;">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">⏱ Focus Timer (${ui.pomoPhase === 'work' ? 'Study' : 'Break'})</div>
+            </div>
+            <div class="pill-row">
+              ${['25/5','50/10','90/20','Custom'].map(pr=>`<button class="pill ${ui.pomoPreset===pr?'active':''}" data-act="pomo-preset" data-val="${pr}">${pr}</button>`).join('')}
+            </div>
+            ${ui.pomoPreset === 'Custom' ? `
+              <div class="row section-gap" style="justify-content:center;">
+                <input type="number" id="customWork" value="${ui.pomoWork}" style="width:72px;" placeholder="Work">
+                <span class="sub">work /</span>
+                <input type="number" id="customBreak" value="${ui.pomoBreak}" style="width:72px;" placeholder="Break">
+                <span class="sub">break</span>
+                <button class="btn btn-ghost btn-xs" data-act="pomo-apply-custom">Set</button>
+              </div>
+            ` : ''}
+            <div class="timer-display" id="pomoDisplay">${pMin}:${pSec}</div>
+            <div class="row" style="justify-content:center;">
+              <button class="btn btn-indigo btn-sm" data-act="pomo-toggle">${ui.pomoRunning ? 'Pause' : 'Start'}</button>
+              <button class="btn btn-ghost btn-sm" data-act="pomo-reset">Reset</button>
+              <button class="btn btn-ghost btn-sm" data-act="pomo-switch">Switch Phase</button>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+            <div class="sub" style="margin-bottom:6px;">Manual Study Time Log</div>
+            <div class="row">
+              <button class="btn btn-ghost btn-xs" data-act="add-study-mins" data-val="30">+30m</button>
+              <button class="btn btn-ghost btn-xs" data-act="add-study-mins" data-val="60">+1h</button>
+              <input type="number" id="manualMins" placeholder="Mins" style="width:76px;padding:5px 8px;font-size:12px;">
+              <button class="btn btn-sky btn-xs" data-act="add-manual-mins">+ Log</button>
+              ${d.studyMins > 0 ? `<button class="btn btn-danger btn-xs" data-act="add-study-mins" data-val="-15">-15m</button>` : ''}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🧠 MCQ Practice Logger</div>
+            </div>
+            <div class="form-grid">
+              <div class="field" style="grid-column:span 2;"><label>Subject / Topic</label><input type="text" id="mcqSub" placeholder="e.g. Surgery, Medicine, GT"></div>
+              <div class="field"><label>Total MCQs</label><input type="number" id="mcqTotal" placeholder="e.g. 50"></div>
+              <div class="field"><label>Correct</label><input type="number" id="mcqCorrect" placeholder="e.g. 38"></div>
+            </div>
+            <div class="row section-gap" style="justify-content:flex-end;">
+              <button class="btn btn-sky btn-sm" data-act="add-mcq">+ Log MCQs</button>
+            </div>
+            ${mcqHtml}
+          </div>
+        </div>
+      </div>
+
+      <!-- Focus & Scratchpad -->
+      <div class="grid grid-2 section-gap">
+        <div class="card">
+          <div class="card-title">🎯 Daily Focus Rating</div>
+          <div class="sub">Rate today's concentration quality (1–5)</div>
+          <div class="rate-group">
+            ${[1,2,3,4,5].map(n=>`<button class="rate-btn ${d.focus===n?'active':''}" data-act="set-focus" data-val="${n}">${n}</button>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">📓 Revision Scratchpad &amp; Mistakes</div>
+          <textarea id="studyNotesInput" placeholder="Weak topics to revisit, silly MCQ mistakes, key tables...">${esc(d.studyNotes||'')}</textarea>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==================== RENDER WEEKLY ====================
+  function getWeekDates(offset){
+    const now = new Date();
+    const day = now.getDay(); // 0 Sun .. 6 Sat
+    const diffToMon = (day === 0 ? -6 : 1 - day) + (offset * 7);
+    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+    const arr = [];
+    for(let i=0; i<7; i++){
+      const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      arr.push({
+        iso: toISO(dt),
+        label: dt.toLocaleDateString(undefined,{weekday:'short'}),
+        full: dt.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'})
+      });
+    }
+    return arr;
+  }
+
+  function renderWeekly(){
+    const week = getWeekDates(ui.weekOffset);
+    const set = state.settings;
+    const rangeLabel = week[0].full.slice(4) + ' – ' + week[6].full.slice(4);
+
+    // Aggregate fitness
+    let calSum=0, calDays=0, proSum=0, proDays=0, workouts=0, stepSum=0, stepDays=0, sleepSum=0, sleepDays=0;
+    let weights = [];
+    let fitCalHits=0, fitProHits=0, fitLoggedDays=0;
+    const slotCals = { Breakfast:0, Lunch:0, Snack:0, Dinner:0 };
+    const dietCals = { 'Non-Veg':0, Veg:0 };
+
+    // Aggregate study
+    let studyMinsSum=0, studyActiveDays=0, mcqSum=0, mcqCorrSum=0, schedDoneSum=0, schedTotalSum=0;
+    const subjMcqs = {};
+
+    const fitBarItems = [];
+    const studyBarItems = [];
+
+    week.forEach(w => {
+      const d = state.days[w.iso];
+      const ft = d ? dayFitTotals(d) : { calories:0, protein:0 };
+      const st = d ? dayStudyTotals(d) : { totalMcq:0, correctMcq:0, acc:0, hours:0, schedTotal:0, schedDone:0 };
+
+      if(d){
+        if(ft.calories > 0){ calSum += ft.calories; calDays++; fitLoggedDays++; if(ft.calories <= set.calories + 120 && ft.calories >= set.calories - 350) fitCalHits++; }
+        if(ft.protein > 0){ proSum += ft.protein; proDays++; if(ft.protein >= set.protein - 10) fitProHits++; }
+        if(d.workoutDone) workouts++;
+        if(d.steps > 0){ stepSum += Number(d.steps); stepDays++; }
+        if(d.sleep > 0){ sleepSum += Number(d.sleep); sleepDays++; }
+        if(d.weight !== '' && !isNaN(Number(d.weight))) weights.push(Number(d.weight));
+
+        d.meals.forEach(m => {
+          const c = Number(m.calories)||0;
+          if(slotCals[m.slot] != null) slotCals[m.slot] += c;
+          if(m.diet === 'Veg') dietCals.Veg += c; else dietCals['Non-Veg'] += c;
+        });
+
+        if(d.studyMins > 0){ studyMinsSum += Number(d.studyMins); studyActiveDays++; }
+        else if(st.totalMcq > 0 || st.schedDone > 0){ studyActiveDays++; }
+        mcqSum += st.totalMcq;
+        mcqCorrSum += st.correctMcq;
+        schedDoneSum += st.schedDone;
+        schedTotalSum += st.schedTotal;
+        d.mcqs.forEach(m => {
+          const k = (m.subject || 'General').trim() || 'General';
+          subjMcqs[k] = (subjMcqs[k] || 0) + (Number(m.total)||0);
+        });
+      }
+
+      let fVal = 0;
+      if(ui.fitChartMetric === 'calories') fVal = ft.calories;
+      else if(ui.fitChartMetric === 'protein') fVal = ft.protein;
+      else if(ui.fitChartMetric === 'steps') fVal = d ? (Number(d.steps)||0) : 0;
+      else if(ui.fitChartMetric === 'sleep') fVal = d ? (Number(d.sleep)||0) : 0;
+      fitBarItems.push({ label:w.label, full:w.full, val:fVal });
+
+      let sVal = 0;
+      if(ui.studyChartMetric === 'hours') sVal = st.hours;
+      else if(ui.studyChartMetric === 'mcqs') sVal = st.totalMcq;
+      else if(ui.studyChartMetric === 'accuracy') sVal = st.acc;
+      studyBarItems.push({ label:w.label, full:w.full, val:sVal });
+    });
+
+    const avgCal = calDays ? Math.round(calSum / calDays) : 0;
+    const avgPro = proDays ? Math.round(proSum / proDays) : 0;
+    const avgSteps = stepDays ? Math.round(stepSum / stepDays) : 0;
+    const avgSleep = sleepDays ? (sleepSum / sleepDays).toFixed(1) : '0';
+    const wtDelta = weights.length >= 2 ? (weights[weights.length-1] - weights[0]).toFixed(1) : '—';
+
+    const fitMetricMeta = {
+      calories: { goal: set.calories, color: '#10b981', unit: ' kcal' },
+      protein: { goal: set.protein, color: '#38bdf8', unit: ' g' },
+      steps: { goal: set.steps, color: '#a855f7', unit: '' },
+      sleep: { goal: set.sleep, color: '#818cf8', unit: ' h' }
+    }[ui.fitChartMetric];
+
+    const mealPieSlices = ui.mealPieMode === 'slot'
+      ? [
+          { label:'Breakfast', val:slotCals.Breakfast, color:'#38bdf8', display:slotCals.Breakfast+' kcal' },
+          { label:'Lunch', val:slotCals.Lunch, color:'#10b981', display:slotCals.Lunch+' kcal' },
+          { label:'Snack', val:slotCals.Snack, color:'#f59e0b', display:slotCals.Snack+' kcal' },
+          { label:'Dinner', val:slotCals.Dinner, color:'#818cf8', display:slotCals.Dinner+' kcal' }
+        ]
+      : [
+          { label:'Non-Veg', val:dietCals['Non-Veg'], color:'#f43f5e', display:dietCals['Non-Veg']+' kcal' },
+          { label:'Veg', val:dietCals.Veg, color:'#10b981', display:dietCals.Veg+' kcal' }
+        ];
+
+    const fitConsistSlices = [
+      { label:'Protein Target Hit', val:fitProHits, color:'#10b981', display:fitProHits+'d' },
+      { label:'Calorie Zone Hit', val:fitCalHits, color:'#38bdf8', display:fitCalHits+'d' },
+      { label:'Workouts Done', val:workouts, color:'#f59e0b', display:workouts+'d' },
+      { label:'Remaining', val:Math.max(0, 19 - (fitProHits + fitCalHits + workouts)), color:'#334155', display:'' }
+    ];
+
+    const totalStudyHrs = (studyMinsSum / 60).toFixed(1);
+    const avgStudyHrs = (studyMinsSum / 60 / 7).toFixed(1);
+    const weekAcc = mcqSum > 0 ? Math.round((mcqCorrSum / mcqSum) * 100) : 0;
+    const schedRate = schedTotalSum > 0 ? Math.round((schedDoneSum / schedTotalSum) * 100) : 0;
+
+    const studyMetricMeta = {
+      hours: { goal: set.studyHours, color: '#818cf8', unit: ' h' },
+      mcqs: { goal: set.mcqs, color: '#38bdf8', unit: '' },
+      accuracy: { goal: 75, color: '#10b981', unit: '%' }
+    }[ui.studyChartMetric];
+
+    const mcqAccSlices = [
+      { label:'Correct', val:mcqCorrSum, color:'#10b981', display:mcqCorrSum },
+      { label:'Incorrect', val:Math.max(0, mcqSum - mcqCorrSum), color:'#f43f5e', display:Math.max(0, mcqSum - mcqCorrSum) }
+    ];
+
+    const palette = ['#818cf8','#38bdf8','#10b981','#f59e0b','#f43f5e','#a855f7'];
+    const subjEntries = Object.entries(subjMcqs).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    const studySecondSlices = ui.studyPieMode === 'schedule'
+      ? [
+          { label:'Completed Tasks', val:schedDoneSum, color:'#10b981', display:schedDoneSum },
+          { label:'Remaining Tasks', val:Math.max(0, schedTotalSum - schedDoneSum), color:'#334155', display:Math.max(0, schedTotalSum - schedDoneSum) }
+        ]
+      : subjEntries.map((e,idx)=>({ label:e[0], val:e[1], color:palette[idx % palette.length], display:e[1]+' Qs' }));
+
+    const showFit = ui.weeklyFilter === 'all' || ui.weeklyFilter === 'fitness';
+    const showStudy = ui.weeklyFilter === 'all' || ui.weeklyFilter === 'study';
+
+    return `
+      <div class="datebar">
+        <div class="date-controls">
+          <button class="btn btn-ghost btn-sm" data-act="week-prev">◀ Prev</button>
+          <span class="date-label">${esc(rangeLabel)}</span>
+          <button class="btn btn-ghost btn-sm" data-act="week-next">Next ▶</button>
+          <button class="btn btn-ghost btn-sm" data-act="week-this">This Week</button>
+        </div>
+        <div class="pill-row">
+          ${['all','fitness','study'].map(f=>`<button class="pill pill-sky ${ui.weeklyFilter===f?'active':''}" data-act="weekly-filter" data-val="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}
+        </div>
+      </div>
+
+      ${showFit ? `
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">💪 Fitness Weekly Overview</div>
+            <span class="sub">${fitLoggedDays}/7 days logged</span>
+          </div>
+          <div class="grid grid-3">
+            <div class="item"><div><div class="sub">Avg Calories</div><strong style="font-size:18px;">${avgCal} kcal</strong></div></div>
+            <div class="item"><div><div class="sub">Avg Protein</div><strong style="font-size:18px;color:#6ee7b7">${avgPro} g</strong></div></div>
+            <div class="item"><div><div class="sub">Workouts</div><strong style="font-size:18px;color:#fbbf24">${workouts} / 5</strong></div></div>
+            <div class="item"><div><div class="sub">Avg Steps</div><strong style="font-size:18px;">${avgSteps}</strong></div></div>
+            <div class="item"><div><div class="sub">Avg Sleep</div><strong style="font-size:18px;">${avgSleep} h</strong></div></div>
+            <div class="item"><div><div class="sub">Weight Change</div><strong style="font-size:18px;color:var(--accent2)">${wtDelta === '—' ? '—' : (Number(wtDelta)>0?'+':'')+wtDelta+' kg'}</strong></div></div>
+          </div>
+
+          <div class="card-head section-gap">
+            <div class="card-title" style="font-size:13px;">7-Day Fitness Trend</div>
+            <div class="pill-row">
+              ${[['calories','Calories'],['protein','Protein'],['steps','Steps'],['sleep','Sleep']].map(m=>
+                `<button class="pill pill-sky ${ui.fitChartMetric===m[0]?'active':''}" data-act="fit-metric" data-val="${m[0]}">${m[1]}</button>`
+              ).join('')}
+            </div>
+          </div>
+          ${renderBarChart(fitBarItems, fitMetricMeta.goal, fitMetricMeta.color, fitMetricMeta.unit)}
+
+          <div class="grid grid-2 section-gap">
+            <div class="card" style="background:var(--surface);">
+              <div class="card-head">
+                <div class="card-title" style="font-size:13px;">Meal Calories Pie</div>
+                <div class="pill-row">
+                  <button class="pill pill-sky ${ui.mealPieMode==='slot'?'active':''}" data-act="meal-pie" data-val="slot">By Slot</button>
+                  <button class="pill pill-sky ${ui.mealPieMode==='diet'?'active':''}" data-act="meal-pie" data-val="diet">Veg / Non-Veg</button>
+                </div>
+              </div>
+              ${renderDonut(mealPieSlices, Math.round(slotCals.Breakfast+slotCals.Lunch+slotCals.Snack+slotCals.Dinner), 'meal kcal')}
+            </div>
+
+            <div class="card" style="background:var(--surface);">
+              <div class="card-head">
+                <div class="card-title" style="font-size:13px;">Weekly Target Consistency</div>
+              </div>
+              ${renderDonut(fitConsistSlices, workouts + 'W', 'hits logged')}
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      ${showStudy ? `
+        <div class="card section-gap">
+          <div class="card-head">
+            <div class="card-title">📚 Study Weekly Overview</div>
+            <span class="sub">${studyActiveDays}/7 active days</span>
+          </div>
+          <div class="grid grid-3">
+            <div class="item"><div><div class="sub">Total Study</div><strong style="font-size:18px;color:var(--indigo)">${totalStudyHrs} hrs</strong></div></div>
+            <div class="item"><div><div class="sub">Daily Avg</div><strong style="font-size:18px;">${avgStudyHrs} hrs</strong></div></div>
+            <div class="item"><div><div class="sub">Total MCQs</div><strong style="font-size:18px;color:var(--accent2)">${mcqSum}</strong></div></div>
+            <div class="item"><div><div class="sub">MCQ Accuracy</div><strong style="font-size:18px;color:#6ee7b7">${weekAcc}%</strong></div></div>
+            <div class="item"><div><div class="sub">Schedule Done</div><strong style="font-size:18px;">${schedRate}%</strong></div></div>
+            <div class="item"><div><div class="sub">Active Days</div><strong style="font-size:18px;color:#fbbf24">${studyActiveDays} / 7</strong></div></div>
+          </div>
+
+          <div class="card-head section-gap">
+            <div class="card-title" style="font-size:13px;">7-Day Study Trend</div>
+            <div class="pill-row">
+              ${[['hours','Hours'],['mcqs','MCQs'],['accuracy','Accuracy %']].map(m=>
+                `<button class="pill ${ui.studyChartMetric===m[0]?'active':''}" data-act="study-metric" data-val="${m[0]}">${m[1]}</button>`
+              ).join('')}
+            </div>
+          </div>
+          ${renderBarChart(studyBarItems, studyMetricMeta.goal, studyMetricMeta.color, studyMetricMeta.unit)}
+
+          <div class="grid grid-2 section-gap">
+            <div class="card" style="background:var(--surface);">
+              <div class="card-head">
+                <div class="card-title" style="font-size:13px;">Weekly MCQ Accuracy</div>
+              </div>
+              ${renderDonut(mcqAccSlices, weekAcc + '%', mcqCorrSum + '/' + mcqSum)}
+            </div>
+
+            <div class="card" style="background:var(--surface);">
+              <div class="card-head">
+                <div class="card-title" style="font-size:13px;">Study Breakdown</div>
+                <div class="pill-row">
+                  <button class="pill ${ui.studyPieMode==='schedule'?'active':''}" data-act="study-pie" data-val="schedule">Schedule</button>
+                  <button class="pill ${ui.studyPieMode==='subjects'?'active':''}" data-act="study-pie" data-val="subjects">MCQ Topics</button>
+                </div>
+              </div>
+              ${renderDonut(studySecondSlices, ui.studyPieMode==='schedule' ? schedRate+'%' : mcqSum, ui.studyPieMode==='schedule' ? 'tasks done' : 'total MCQs')}
+            </div>
+          </div>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function render(){
+    document.querySelectorAll('.mode-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === ui.mode);
+    });
+    const app = document.getElementById('app');
+    if(ui.mode === 'fitness') app.innerHTML = renderFitness();
+    else if(ui.mode === 'study') app.innerHTML = renderStudy();
+    else app.innerHTML = renderWeekly();
+  }
+
+  // ==================== TIMERS ====================
+  function updateRestDisplay(){
+    const el = document.getElementById('restDisplay');
+    if(el) el.textContent = pad(Math.floor(ui.restLeft/60)) + ':' + pad(ui.restLeft%60);
+  }
+  function updatePomoDisplay(){
+    const el = document.getElementById('pomoDisplay');
+    if(el) el.textContent = pad(Math.floor(ui.pomoLeft/60)) + ':' + pad(ui.pomoLeft%60);
+  }
+
+  function toggleRest(){
+    if(ui.restRunning){
+      clearInterval(ui.restTimerId); ui.restRunning = false; render(); return;
+    }
+    if(ui.restLeft <= 0) ui.restLeft = ui.restTotal;
+    ui.restRunning = true; render();
+    ui.restTimerId = setInterval(() => {
+      ui.restLeft--;
+      updateRestDisplay();
+      if(ui.restLeft <= 0){
+        clearInterval(ui.restTimerId); ui.restRunning = false; beep();
+        toast('Rest timer done! Next set!');
+        render();
+      }
+    }, 1000);
+  }
+
+  function togglePomo(){
+    if(ui.pomoRunning){
+      clearInterval(ui.pomoTimerId); ui.pomoRunning = false; render(); return;
+    }
+    ui.pomoRunning = true; render();
+    ui.pomoTimerId = setInterval(() => {
+      ui.pomoLeft--;
+      updatePomoDisplay();
+      if(ui.pomoLeft <= 0){
+        clearInterval(ui.pomoTimerId); ui.pomoRunning = false; beep();
+        if(ui.pomoPhase === 'work'){
+          const d = ensureDay(ui.date);
+          d.studyMins = (Number(d.studyMins)||0) + ui.pomoWork;
+          save();
+          toast('Session done! +' + ui.pomoWork + ' mins logged.');
+          ui.pomoPhase = 'break';
+          ui.pomoLeft = ui.pomoBreak * 60;
+        }else{
+          toast('Break over! Back to focus.');
+          ui.pomoPhase = 'work';
+          ui.pomoLeft = ui.pomoWork * 60;
+        }
+        render();
+      }
+    }, 1000);
+  }
+
+  // ==================== EVENTS ====================
+  document.getElementById('modeTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode-tab');
+    if(!btn) return;
+    ui.mode = btn.dataset.mode;
+    ui.editingMealId = ui.editingSavedId = ui.editingSchedId = ui.editingGoal = null;
+    render();
+  });
+
+  document.getElementById('app').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    const act = btn.dataset.act;
+    const d = ensureDay(ui.date);
+
+    if(act === 'day-prev'){ ui.date = addDays(ui.date, -1); render(); }
+    else if(act === 'day-next'){ ui.date = addDays(ui.date, 1); render(); }
+    else if(act === 'day-today'){ ui.date = toISO(new Date()); render(); }
+    else if(act === 'cancel-edit'){ ui.editingMealId = ui.editingSavedId = ui.editingSchedId = ui.editingGoal = null; render(); }
+
+    // Fitness actions
+    else if(act === 'add-steps'){ d.steps = Math.max(0, (Number(d.steps)||0) + Number(btn.dataset.val)); save(); render(); }
+    else if(act === 'add-water'){ d.waterGlasses = (Number(d.waterGlasses)||0) + Number(btn.dataset.val); save(); render(); }
+    else if(act === 'oil-delta'){ d.oilTsp = Math.max(0, (Number(d.oilTsp)||0) + Number(btn.dataset.val)); save(); render(); }
+    else if(act === 'set-energy'){ d.energy = Number(btn.dataset.val); save(); render(); }
+    else if(act === 'toggle-workout'){ d.workoutDone = !d.workoutDone; save(); render(); }
+
+    else if(act === 'add-meal'){
+      const name = document.getElementById('mName').value.trim();
+      const calories = Number(document.getElementById('mCal').value) || 0;
+      const protein = Number(document.getElementById('mPro').value) || 0;
+      const slot = document.getElementById('mSlot').value;
+      const diet = document.getElementById('mDiet').value;
+      const saveLib = document.getElementById('mSaveLib').checked;
+      if(!name){ toast('Enter a meal name'); return; }
+      d.meals.push({ id: uid(), name, calories, protein, slot, diet });
+      if(saveLib){
+        state.savedMeals.push({ id: uid(), name, calories, protein, slot, diet });
+      }
+      save(); toast('Meal logged'); render();
+    }
+    else if(act === 'copy-yesterday-meals'){
+      const yIso = addDays(ui.date, -1);
+      const yd = state.days[yIso];
+      if(!yd || !yd.meals || yd.meals.length === 0){ toast('No meals logged yesterday'); return; }
+      yd.meals.forEach(m => d.meals.push(Object.assign({}, m, { id: uid() })));
+      d.oilTsp = yd.oilTsp || d.oilTsp;
+      save(); toast('Copied ' + yd.meals.length + ' meals from yesterday'); render();
+    }
+    else if(act === 'quick-log-saved'){
+      const m = state.savedMeals.find(x => x.id === btn.dataset.id);
+      if(!m) return;
+      d.meals.push(Object.assign({}, m, { id: uid() }));
+      save(); toast('Logged ' + m.name); render();
+    }
+    else if(act === 'edit-saved'){ ui.editingSavedId = btn.dataset.id; render(); }
+    else if(act === 'save-saved-meal'){
+      const m = state.savedMeals.find(x => x.id === btn.dataset.id);
+      if(m){
+        m.name = document.getElementById('es_name').value.trim() || m.name;
+        m.calories = Number(document.getElementById('es_cal').value) || 0;
+        m.protein = Number(document.getElementById('es_pro').value) || 0;
+        m.slot = document.getElementById('es_slot').value;
+        m.diet = document.getElementById('es_diet').value;
+      }
+      ui.editingSavedId = null; save(); render();
+    }
+    else if(act === 'del-saved'){
+      state.savedMeals = state.savedMeals.filter(x => x.id !== btn.dataset.id);
+      save(); render();
+    }
+    else if(act === 'edit-meal'){ ui.editingMealId = btn.dataset.id; render(); }
+    else if(act === 'save-meal'){
+      const m = d.meals.find(x => x.id === btn.dataset.id);
+      if(m){
+        m.name = document.getElementById('em_name').value.trim() || m.name;
+        m.calories = Number(document.getElementById('em_cal').value) || 0;
+        m.protein = Number(document.getElementById('em_pro').value) || 0;
+        m.slot = document.getElementById('em_slot').value;
+        m.diet = document.getElementById('em_diet').value;
+      }
+      ui.editingMealId = null; save(); render();
+    }
+    else if(act === 'del-meal'){
+      d.meals = d.meals.filter(x => x.id !== btn.dataset.id);
+      save(); render();
+    }
+
+    else if(act === 'add-ex'){
+      const name = document.getElementById('exName').value.trim();
+      const weight = Number(document.getElementById('exWeight').value) || 0;
+      const sets = Number(document.getElementById('exSets').value) || 1;
+      const reps = Number(document.getElementById('exReps').value) || 1;
+      if(!name){ toast('Enter an exercise name'); return; }
+      d.exercises.push({ id: uid(), name, weight, sets, reps });
+      d.workoutDone = true;
+      save(); toast('Exercise logged'); render();
+    }
+    else if(act === 'del-ex'){
+      d.exercises = d.exercises.filter(x => x.id !== btn.dataset.id);
+      save(); render();
+    }
+    else if(act === 'rest-set'){
+      clearInterval(ui.restTimerId); ui.restRunning = false;
+      ui.restTotal = Number(btn.dataset.val); ui.restLeft = ui.restTotal; render();
+    }
+    else if(act === 'rest-toggle'){ toggleRest(); }
+    else if(act === 'rest-reset'){ clearInterval(ui.restTimerId); ui.restRunning = false; ui.restLeft = ui.restTotal; render(); }
+
+    // Study actions
+    else if(act === 'edit-goal'){ ui.editingGoal = btn.dataset.val; render(); }
+    else if(act === 'save-inline-goal'){
+      const key = btn.dataset.val;
+      const v = Number(document.getElementById('inlineGoalVal').value);
+      if(v > 0) state.settings[key] = v;
+      ui.editingGoal = null; save(); toast('Goal updated'); render();
+    }
+    else if(act === 'save-inline-exam'){
+      state.settings.examName = document.getElementById('inlineExamName').value.trim() || 'Target Exam';
+      state.settings.examDate = document.getElementById('inlineExamDate').value;
+      ui.editingGoal = null; save(); toast('Countdown updated'); render();
+    }
+    else if(act === 'add-sched'){
+      const time = document.getElementById('scTime').value.trim();
+      const title = document.getElementById('scTitle').value.trim();
+      const mins = Number(document.getElementById('scMins').value) || 60;
+      if(!title){ toast('Enter a study goal'); return; }
+      d.schedule.push({ id: uid(), time, title, mins, done: false });
+      save(); render();
+    }
+    else if(act === 'toggle-sched'){
+      const it = d.schedule.find(x => x.id === btn.dataset.id);
+      if(it){ it.done = !it.done; save(); render(); }
+    }
+    else if(act === 'edit-sched'){ ui.editingSchedId = btn.dataset.id; render(); }
+    else if(act === 'save-sched'){
+      const it = d.schedule.find(x => x.id === btn.dataset.id);
+      if(it){
+        it.time = document.getElementById('esched_time').value.trim();
+        it.title = document.getElementById('esched_title').value.trim() || it.title;
+        it.mins = Number(document.getElementById('esched_mins').value) || 0;
+      }
+      ui.editingSchedId = null; save(); render();
+    }
+    else if(act === 'move-sched'){
+      const idx = d.schedule.findIndex(x => x.id === btn.dataset.id);
+      const dir = Number(btn.dataset.dir);
+      const target = idx + dir;
+      if(idx >= 0 && target >= 0 && target < d.schedule.length){
+        const tmp = d.schedule[idx];
+        d.schedule[idx] = d.schedule[target];
+        d.schedule[target] = tmp;
+        save(); render();
+      }
+    }
+    else if(act === 'del-sched'){
+      d.schedule = d.schedule.filter(x => x.id !== btn.dataset.id);
+      save(); render();
+    }
+    else if(act === 'clear-sched'){
+      d.schedule = []; save(); toast('Schedule cleared'); render();
+    }
+    else if(act === 'save-default-sched'){
+      state.defaultSchedule = d.schedule.map(x => ({ id: uid(), time: x.time, title: x.title, mins: x.mins }));
+      save(); toast('Saved as default for future days');
+    }
+
+    else if(act === 'pomo-preset'){
+      clearInterval(ui.pomoTimerId); ui.pomoRunning = false;
+      ui.pomoPreset = btn.dataset.val;
+      if(ui.pomoPreset !== 'Custom'){
+        const parts = ui.pomoPreset.split('/').map(Number);
+        ui.pomoWork = parts[0]; ui.pomoBreak = parts[1];
+        ui.pomoPhase = 'work'; ui.pomoLeft = ui.pomoWork * 60;
+      }
+      render();
+    }
+    else if(act === 'pomo-apply-custom'){
+      clearInterval(ui.pomoTimerId); ui.pomoRunning = false;
+      ui.pomoWork = Math.max(1, Number(document.getElementById('customWork').value) || 45);
+      ui.pomoBreak = Math.max(1, Number(document.getElementById('customBreak').value) || 10);
+      ui.pomoPhase = 'work'; ui.pomoLeft = ui.pomoWork * 60;
+      render();
+    }
+    else if(act === 'pomo-toggle'){ togglePomo(); }
+    else if(act === 'pomo-reset'){
+      clearInterval(ui.pomoTimerId); ui.pomoRunning = false;
+      ui.pomoLeft = (ui.pomoPhase === 'work' ? ui.pomoWork : ui.pomoBreak) * 60;
+      render();
+    }
+    else if(act === 'pomo-switch'){
+      clearInterval(ui.pomoTimerId); ui.pomoRunning = false;
+      ui.pomoPhase = ui.pomoPhase === 'work' ? 'break' : 'work';
+      ui.pomoLeft = (ui.pomoPhase === 'work' ? ui.pomoWork : ui.pomoBreak) * 60;
+      render();
+    }
+    else if(act === 'add-study-mins'){
+      d.studyMins = Math.max(0, (Number(d.studyMins)||0) + Number(btn.dataset.val));
+      save(); render();
+    }
+    else if(act === 'add-manual-mins'){
+      const v = Number(document.getElementById('manualMins').value) || 0;
+      if(v <= 0){ toast('Enter minutes'); return; }
+      d.studyMins = (Number(d.studyMins)||0) + v;
+      save(); toast('+' + v + ' mins logged'); render();
+    }
+    else if(act === 'add-mcq'){
+      const subject = document.getElementById('mcqSub').value.trim() || 'Mixed Practice';
+      const total = Number(document.getElementById('mcqTotal').value) || 0;
+      const correct = Math.min(total, Number(document.getElementById('mcqCorrect').value) || 0);
+      if(total <= 0){ toast('Enter total MCQs'); return; }
+      d.mcqs.push({ id: uid(), subject, total, correct });
+      save(); toast('MCQs logged'); render();
+    }
+    else if(act === 'del-mcq'){
+      d.mcqs = d.mcqs.filter(x => x.id !== btn.dataset.id);
+      save(); render();
+    }
+    else if(act === 'set-focus'){ d.focus = Number(btn.dataset.val); save(); render(); }
+
+    // Weekly controls
+    else if(act === 'week-prev'){ ui.weekOffset--; render(); }
+    else if(act === 'week-next'){ ui.weekOffset++; render(); }
+    else if(act === 'week-this'){ ui.weekOffset = 0; render(); }
+    else if(act === 'weekly-filter'){ ui.weeklyFilter = btn.dataset.val; render(); }
+    else if(act === 'fit-metric'){ ui.fitChartMetric = btn.dataset.val; render(); }
+    else if(act === 'meal-pie'){ ui.mealPieMode = btn.dataset.val; render(); }
+    else if(act === 'study-metric'){ ui.studyChartMetric = btn.dataset.val; render(); }
+    else if(act === 'study-pie'){ ui.studyPieMode = btn.dataset.val; render(); }
+  });
+
+  // Input / change handlers
+  document.getElementById('app').addEventListener('change', (e) => {
+    const id = e.target.id;
+    const d = ensureDay(ui.date);
+    if(id === 'datePicker' && e.target.value){ ui.date = e.target.value; render(); }
+    else if(id === 'stepsInput'){ d.steps = Math.max(0, Number(e.target.value)||0); save(); render(); }
+    else if(id === 'sleepInput'){ d.sleep = Math.max(0, Number(e.target.value)||0); save(); render(); }
+    else if(id === 'weightInput'){ d.weight = e.target.value; save(); render(); }
+    else if(id === 'waistInput'){ d.waist = e.target.value; save(); }
+    else if(id === 'workoutNameInput'){ d.workoutName = e.target.value; save(); }
+  });
+
+  document.getElementById('app').addEventListener('input', (e) => {
+    const id = e.target.id;
+    const d = ensureDay(ui.date);
+    if(id === 'fitnessNotesInput'){ d.fitnessNotes = e.target.value; save(); }
+    else if(id === 'studyNotesInput'){ d.studyNotes = e.target.value; save(); }
+    else if(id === 'exName'){
+      const hint = document.getElementById('lastExHint');
+      if(hint){
+        const prev = findLastExercise(e.target.value, ui.date);
+        hint.textContent = prev ? `Last (${prev.date.slice(5)}): ${prev.ex.weight}kg × ${prev.ex.reps}` : '';
+      }
+    }
+  });
+
+  // Settings modal
+  const modal = document.getElementById('settingsModal');
+  document.getElementById('openSettingsBtn').addEventListener('click', () => {
+    const s = state.settings;
+    document.getElementById('setCal').value = s.calories;
+    document.getElementById('setPro').value = s.protein;
+    document.getElementById('setSteps').value = s.steps;
+    document.getElementById('setSleep').value = s.sleep;
+    document.getElementById('setStudyHrs').value = s.studyHours;
+    document.getElementById('setMcqs').value = s.mcqs;
+    document.getElementById('setExamName').value = s.examName || '';
+    document.getElementById('setExamDate').value = s.examDate || '';
+    modal.classList.add('open');
+  });
+  document.getElementById('closeSettingsBtn').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', (e) => { if(e.target === modal) modal.classList.remove('open'); });
+
+  document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+    const s = state.settings;
+    s.calories = Number(document.getElementById('setCal').value) || 2100;
+    s.protein = Number(document.getElementById('setPro').value) || 150;
+    s.steps = Number(document.getElementById('setSteps').value) || 8000;
+    s.sleep = Number(document.getElementById('setSleep').value) || 7.5;
+    s.studyHours = Number(document.getElementById('setStudyHrs').value) || 8;
+    s.mcqs = Number(document.getElementById('setMcqs').value) || 100;
+    s.examName = document.getElementById('setExamName').value.trim() || 'Target Exam';
+    s.examDate = document.getElementById('setExamDate').value;
+    save(); modal.classList.remove('open'); toast('Settings saved'); render();
+  });
+
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'pulsetrack-backup-' + toISO(new Date()) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Backup exported');
+  });
+
+  document.getElementById('importJsonInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        if(!data || typeof data !== 'object' || !data.days) throw new Error('Invalid');
+        state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), data);
+        save(); modal.classList.remove('open'); toast('Backup imported!'); render();
+      }catch(err){
+        toast('Invalid backup file');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('resetDataBtn').addEventListener('click', () => {
+    if(confirm('Delete all logged PulseTrack data? Export a backup first if needed.')){
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      save(); modal.classList.remove('open'); toast('All data cleared'); render();
+    }
+  });
+
+  // Register Service Worker safely when hosted over HTTPS/HTTP
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
